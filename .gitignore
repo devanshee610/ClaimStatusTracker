@@ -1,0 +1,31 @@
+# ---- .NET (backend) ----
+bin/
+obj/
+*.user
+.vs/
+*.suo
+TestResults/
+
+# ---- SQLite database files (created by the app at runtime; seed data comes from code) ----
+*.db
+*.db-shm
+*.db-wal
+
+# ---- Angular / Node (frontend) ----
+frontend/**/node_modules/
+frontend/**/dist/
+frontend/**/.angular/
+frontend/**/.nx/
+frontend/**/tmp/
+
+# ---- Assessment material (CECI's document, not ours to publish) ----
+*.docx
+!docs/*.docx
+
+# ---- OS and editor files ----
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
