@@ -1,0 +1,12 @@
+<!-- The shell around every screen: a header with links, and <router-outlet> where the current page appears. -->
+<header class="app-header">
+  <span class="brand">Claim Status Tracker</span>
+  <nav aria-label="Main">
+    <a routerLink="/adjuster" routerLinkActive="active">Adjuster portal</a>
+    <a routerLink="/track" routerLinkActive="active">Customer tracker</a>
+  </nav>
+</header>
+
+<main class="app-main">
+  <router-outlet />
+</main>

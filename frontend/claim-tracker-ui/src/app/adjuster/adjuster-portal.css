@@ -1,0 +1,153 @@
+.card {
+  background: #fff;
+  border: 1px solid #d9e0e8;
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.row {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-end;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.row .field {
+  margin-bottom: 0;
+}
+
+.grow {
+  flex: 1;
+}
+
+label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+input,
+textarea {
+  font: inherit;
+  padding: 0.5rem;
+  border: 1px solid #a9b4c0;
+  border-radius: 4px;
+}
+
+button {
+  padding: 0.5rem 1rem;
+  border: 1px solid #a9b4c0;
+  border-radius: 4px;
+  background: #fff;
+}
+
+button.primary {
+  background: #12355b;
+  border-color: #12355b;
+  color: #fff;
+}
+
+button.choice.selected {
+  background: #e3efff;
+  border-color: #1a73e8;
+  font-weight: 600;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+.heading-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+h1 {
+  margin-top: 0;
+}
+
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0;
+}
+
+.details dt {
+  font-weight: 600;
+}
+
+.details dd {
+  margin: 0;
+}
+
+.muted {
+  color: #5b6773;
+}
+
+.small {
+  font-size: 0.85rem;
+}
+
+/* Colour is never the only signal: every badge also carries a text label. */
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: #e8edf3;
+}
+
+.badge.status {
+  background: #e3efff;
+  color: #0b4ea2;
+}
+
+.notif-pending { background: #fff4d6; color: #7a5b00; }
+.notif-processing { background: #e3efff; color: #0b4ea2; }
+.notif-sent { background: #dcf3e1; color: #1b6b32; }
+.notif-failed { background: #fde2e1; color: #9b1c1c; }
+
+.banner {
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  margin: 0 0 1rem;
+}
+
+.banner.error { background: #fde2e1; color: #7a1414; border: 1px solid #f3b3b1; }
+.banner.warning { background: #fff4d6; color: #5c4300; border: 1px solid #f0d58a; }
+.banner.success { background: #dcf3e1; color: #14532d; border: 1px solid #a6dcb3; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid #e6ebf0;
+  vertical-align: top;
+}
+
+th {
+  font-size: 0.85rem;
+  color: #5b6773;
+}

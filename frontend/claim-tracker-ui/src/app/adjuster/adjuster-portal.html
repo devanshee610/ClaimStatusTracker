@@ -1,0 +1,140 @@
+<h1>Adjuster portal</h1>
+
+<!-- Who is making changes. There is no login, so the name is typed here and sent as the X-Adjuster-Id header. -->
+<section class="card row">
+  <div class="field">
+    <label for="adjusterId">Your adjuster ID</label>
+    <input id="adjusterId" type="text" [(ngModel)]="adjusterId" autocomplete="off" />
+  </div>
+</section>
+
+<!-- Search -->
+<form class="card row" (ngSubmit)="search()">
+  <div class="field grow">
+    <label for="claimSearch">Claim number</label>
+    <input id="claimSearch" name="claimSearch" type="text" placeholder="e.g. CLM-1001"
+           [(ngModel)]="searchText" autocomplete="off" />
+  </div>
+  <button type="submit" class="primary" [disabled]="loading()">
+    {{ loading() ? 'Searching...' : 'Search' }}
+  </button>
+</form>
+
+<!-- Messages are announced to screen readers: role="alert" for problems, role="status" for good news. -->
+@if (errorMessage()) {
+  <p class="banner error" role="alert">{{ errorMessage() }}</p>
+}
+@if (conflictMessage()) {
+  <p class="banner warning" role="alert">{{ conflictMessage() }}</p>
+}
+@if (successMessage()) {
+  <p class="banner success" role="status">{{ successMessage() }}</p>
+}
+
+@if (claim(); as c) {
+  <!-- Details and current status -->
+  <section class="card" aria-labelledby="detailsHeading">
+    <div class="heading-row">
+      <h2 id="detailsHeading">{{ c.claimNumber }} &ndash; {{ c.customerName }}</h2>
+      <button type="button" (click)="refresh()" [disabled]="loading()">Refresh</button>
+    </div>
+
+    <p>
+      Current status:
+      <span class="badge status">{{ label(c.status) }}</span>
+      <span class="muted">(version {{ c.version }})</span>
+    </p>
+
+    <dl class="details">
+      <dt>Email</dt>
+      <dd>{{ c.email ?? 'None on file' }} <span class="muted">({{ c.emailOptIn ? 'opted in' : 'not opted in' }})</span></dd>
+      <dt>Phone</dt>
+      <dd>{{ c.phone ?? 'None on file' }} <span class="muted">({{ c.smsOptIn ? 'opted in' : 'not opted in' }})</span></dd>
+      <dt>Last updated</dt>
+      <dd>{{ when(c.updatedAt) }}@if (c.updatedBy) { by {{ c.updatedBy }} }</dd>
+    </dl>
+  </section>
+
+  <!-- Change status. The buttons come from the server's allowedNextStatuses, so the screen never has its own copy of the rules. -->
+  <section class="card" aria-labelledby="changeHeading">
+    <h2 id="changeHeading">Change status</h2>
+
+    @if (c.allowedNextStatuses.length === 0) {
+      <p class="muted">This claim is closed. No further changes are possible.</p>
+    } @else {
+      <div class="button-row" role="group" aria-label="Valid next statuses">
+        @for (s of c.allowedNextStatuses; track s) {
+          <button type="button" class="choice" [class.selected]="selectedStatus() === s"
+                  [attr.aria-pressed]="selectedStatus() === s" (click)="selectStatus(s)">
+            {{ label(s) }}
+          </button>
+        }
+      </div>
+
+      @if (selectedStatus(); as chosen) {
+        <div class="field">
+          <label for="reason">
+            @if (selectedStatus() === 'Rejected') { Reason for rejection (required) }
+            @else if (needsReason()) { Documents needed (required) }
+            @else { Note for the customer (optional) }
+          </label>
+          <textarea id="reason" rows="3" maxlength="500" [(ngModel)]="reason"
+                    [attr.aria-required]="needsReason()"></textarea>
+        </div>
+
+        <div class="button-row">
+          <button type="button" class="primary" [disabled]="!canSave()" (click)="confirm()">
+            {{ saving() ? 'Saving...' : 'Change to ' + label(chosen) }}
+          </button>
+          <button type="button" (click)="cancelSelection()" [disabled]="saving()">Cancel</button>
+        </div>
+      }
+    }
+  </section>
+
+  <!-- Notification delivery -->
+  <section class="card" aria-labelledby="notifHeading">
+    <h2 id="notifHeading">Customer notifications</h2>
+    @if (c.notifications.length === 0) {
+      <p class="muted">No notifications for this claim yet.</p>
+    } @else {
+      <table>
+        <thead>
+          <tr><th>Message</th><th>Channel</th><th>Status</th><th>Details</th></tr>
+        </thead>
+        <tbody>
+          @for (n of c.notifications; track n.id) {
+            <tr>
+              <td>{{ n.templateName }}</td>
+              <td>{{ n.channel === 'None' ? 'No channel' : n.channel }}</td>
+              <td><span class="badge" [class]="'badge notif-' + n.status.toLowerCase()">{{ n.status }}</span></td>
+              <td>{{ notificationNote(n) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <p class="muted small">Notifications are sent in the background, so use Refresh to see the latest delivery status.</p>
+    }
+  </section>
+
+  <!-- Audit history -->
+  <section class="card" aria-labelledby="historyHeading">
+    <h2 id="historyHeading">Status history</h2>
+    <table>
+      <thead>
+        <tr><th>When</th><th>From</th><th>To</th><th>By</th><th>Reason</th></tr>
+      </thead>
+      <tbody>
+        @for (h of c.history; track h.claimVersion) {
+          <tr>
+            <td>{{ when(h.changedAt) }}</td>
+            <td>{{ h.fromStatus ? label(h.fromStatus) : '-' }}</td>
+            <td>{{ label(h.toStatus) }}</td>
+            <td>{{ h.changedBy }}</td>
+            <td>{{ h.reason ?? '' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+}
