@@ -1,0 +1,73 @@
+<h1>Track your claim</h1>
+
+<form class="card row" (ngSubmit)="search()">
+  <div class="field grow">
+    <label for="claimSearch">Claim number</label>
+    <input id="claimSearch" name="claimSearch" type="text" placeholder="e.g. CLM-1001"
+           [(ngModel)]="searchText" autocomplete="off" />
+  </div>
+  <button type="submit" class="primary" [disabled]="loading()">
+    {{ loading() ? 'Checking...' : 'Track claim' }}
+  </button>
+</form>
+
+@if (errorMessage()) {
+  <p class="banner error" role="alert">{{ errorMessage() }}</p>
+}
+
+@if (tracking(); as t) {
+  <!-- Current status in plain language -->
+  <section class="card" aria-labelledby="statusHeading">
+    <p class="muted small">Claim {{ t.claimNumber }} for {{ t.customerName }}</p>
+    <h2 id="statusHeading" class="status-title">{{ t.title }}</h2>
+    <p>{{ t.description }}</p>
+
+    @if (t.note) {
+      <p class="note">{{ t.note }}</p>
+    }
+
+    <!-- Progress. Every step has a text state as well as a colour, so it works without seeing colour. -->
+    <ol class="progress" aria-label="Claim progress">
+      @for (label of t.progressLabels; track label; let i = $index) {
+        <li [class]="'step ' + stepState(i)" [attr.aria-current]="stepState(i) === 'current' ? 'step' : null">
+          <span class="dot" aria-hidden="true">{{ stepState(i) === 'done' ? '✓' : i + 1 }}</span>
+          <span class="step-label">{{ label }}</span>
+          <span class="visually-hidden">
+            ({{ stepState(i) === 'done' ? 'completed' : stepState(i) === 'current' ? 'current step' : 'not reached yet' }})
+          </span>
+        </li>
+      }
+    </ol>
+
+    <div class="heading-row">
+      <p class="muted small">
+        Last updated {{ when(t.lastUpdatedAt) }}.
+        @if (t.isClosed) {
+          This claim is closed.
+        } @else {
+          Checked at {{ time(lastChecked()) }}. This page refreshes every minute.
+        }
+      </p>
+      <button type="button" (click)="refresh()" [disabled]="loading()">Refresh</button>
+    </div>
+  </section>
+
+  <!-- Timeline, newest first (the server sends it in that order) -->
+  <section class="card" aria-labelledby="timelineHeading">
+    <h2 id="timelineHeading">Claim history</h2>
+    <ol class="timeline">
+      @for (item of t.timeline; track item.changedAt + item.title) {
+        <li>
+          <span class="marker" aria-hidden="true"></span>
+          <div>
+            <strong>{{ item.title }}</strong>
+            <div class="muted small">{{ when(item.changedAt) }}</div>
+            @if (item.note) {
+              <div class="note-inline">{{ item.note }}</div>
+            }
+          </div>
+        </li>
+      }
+    </ol>
+  </section>
+}
