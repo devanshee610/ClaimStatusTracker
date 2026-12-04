@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ClaimStatusTracker.Api/ClaimStatusTracker.Api.csproj" />
+  <Project Path="ClaimStatusTracker.Tests/ClaimStatusTracker.Tests.csproj" />
+</Solution>
